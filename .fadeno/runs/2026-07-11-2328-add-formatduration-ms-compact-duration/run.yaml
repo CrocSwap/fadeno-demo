@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../schemas/run.schema.json
+run_id: 2026-07-11-2328-add-formatduration-ms-compact-duration
+playbook: code-change-review
+status: completed
+task: "Add formatDuration(ms): compact duration formatting that round-trips
+  parseDuration"
+started_at: 2026-07-12T03:28:07.170Z
+host: cli
+artifacts_dir: artifacts
+current_step: null
+ended_at: 2026-07-12T03:38:04.953Z
