@@ -13,7 +13,7 @@ from the workflow story.
 
 | PR | What it carries | `fadeno-verify` check |
 |----|-----------------|----------------------|
-| [#1 — valid trace](https://github.com/CrocSwap/fadeno-demo/pull/1) | The genuine, unedited ledger of the change | ✅ green |
+| [#1 — valid trace](https://github.com/CrocSwap/fadeno-demo/pull/1) (merged) | The genuine, unedited ledger of the change — now on `main` | ✅ green |
 | [#2 — tampered trace](https://github.com/CrocSwap/fadeno-demo/pull/2) | The same ledger with the blocking review finding deleted from the committed report | ❌ red, permanently |
 
 PR #2's failure line is the whole point:
@@ -51,23 +51,24 @@ was not planted:
 5. **Re-review: approve** (one non-blocking nit left visible on the record) →
    gate pass → **tests pass** → terminal status `completed`.
 
-Every step, gate decision, and artifact is in
-`.fadeno/runs/2026-07-11-2328-add-formatduration-ms-compact-duration/` on the
-PR branch: `run.yaml` (metadata), `events.jsonl` (append-only lifecycle log),
+Every step, gate decision, and artifact is on `main` (merged via PR #1) in
+`.fadeno/runs/2026-07-11-2328-add-formatduration-ms-compact-duration/`:
+`run.yaml` (metadata), `events.jsonl` (append-only lifecycle log),
 `artifacts/` (plan, implementation notes, both review reports, test result,
 final summary).
 
 ## Inspect it yourself
 
 ```bash
-git fetch origin pull/1/head:valid-trace && git checkout valid-trace
+git clone https://github.com/CrocSwap/fadeno-demo && cd fadeno-demo
 
 npx fadeno runs                       # list run ledgers
 npx fadeno show 2026-07-11-2328       # human-readable timeline of the run
 npx fadeno verify 2026-07-11-2328     # recompute every claim — exits 0
 
 git fetch origin pull/2/head:tampered-trace && git checkout tampered-trace
-npx fadeno verify 2026-07-11-2328     # exits 1: recorded fail, recomputed pass
+npx fadeno verify 2026-07-11-2328-add-formatduration-tampered-copy
+                                      # exits 1: recorded fail, recomputed pass
 ```
 
 ## How the enforcement works
