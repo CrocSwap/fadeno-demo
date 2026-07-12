@@ -1,0 +1,7 @@
+{
+  "tool": "node:test",
+  "command": "npm test",
+  "status": "passed",
+  "exit_code": 0,
+  "summary": "12/12 tests passed (post-revision suite: parseDuration + formatDuration incl. safe-integer boundary and round-trip property)"
+}
