@@ -1,0 +1,3 @@
+node_modules/
+# Fadeno: per-user local Claude settings (not committed)
+.claude/settings.local.json

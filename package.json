@@ -1,0 +1,11 @@
+{
+  "name": "fadeno-demo",
+  "version": "0.1.0",
+  "description": "Duration parsing/formatting utilities — the demo codebase for Fadeno's provenance workflow.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}
