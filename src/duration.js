@@ -49,3 +49,46 @@ export function parseDuration(input) {
   if (!matched) throw new RangeError(`invalid duration "${input}"`);
   return total;
 }
+
+// Largest first, so the decomposition is greedy and canonical.
+const FORMAT_UNITS = [
+  ['d', UNIT_MS.d],
+  ['h', UNIT_MS.h],
+  ['m', UNIT_MS.m],
+  ['s', UNIT_MS.s],
+  ['ms', UNIT_MS.ms],
+];
+
+/**
+ * Format a millisecond count as a compact duration string: largest unit first,
+ * zero components omitted, e.g. `formatDuration(5400000)` → `"1h 30m"`.
+ *
+ * Round-trip contract: `parseDuration(formatDuration(ms)) === ms` for every
+ * non-negative safe integer `ms` (at most `Number.MAX_SAFE_INTEGER`; above
+ * 2^53, parseDuration's float re-accumulation can't reconstruct the value).
+ *
+ * @param {number} ms a non-negative safe-integer millisecond count
+ * @returns {string} e.g. "1h 30m", "250ms", "0ms"
+ * @throws {TypeError} if ms is not a number
+ * @throws {RangeError} if ms is negative, fractional, non-finite, or above
+ *   Number.MAX_SAFE_INTEGER
+ */
+export function formatDuration(ms) {
+  if (typeof ms !== 'number') {
+    throw new TypeError(`expected a number, got ${typeof ms}`);
+  }
+  if (!Number.isSafeInteger(ms)) throw new RangeError(`expected a safe-integer millisecond count, got ${ms}`);
+  if (ms < 0) throw new RangeError(`expected a non-negative duration, got ${ms}`);
+  if (ms === 0) return '0ms';
+
+  const parts = [];
+  let rest = ms;
+  for (const [unit, unitMs] of FORMAT_UNITS) {
+    const count = Math.floor(rest / unitMs);
+    if (count > 0) {
+      parts.push(`${count}${unit}`);
+      rest -= count * unitMs;
+    }
+  }
+  return parts.join(' ');
+}
