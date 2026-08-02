@@ -28,6 +28,10 @@ jobs:
           status=0
           for id in $ids; do
             [ -d ".fadeno/runs/$id" ] || { echo "run $id was deleted; skipping"; continue; }
-            npx --yes fadeno@latest verify "$id" || status=1
+            # Pinned to the fadeno version that produced these traces: the
+            # exhibit ledgers are run-format 0.1, which fadeno >= 0.5.0
+            # refuses outside --legacy mode. Bump the pin when regenerating
+            # the exhibits on the current format.
+            npx --yes fadeno@0.3.0 verify "$id" || status=1
           done
           exit $status
