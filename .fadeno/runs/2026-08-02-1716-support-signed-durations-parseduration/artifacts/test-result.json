@@ -1,0 +1,7 @@
+{
+  "tool": "node:test",
+  "command": "node --test",
+  "status": "passed",
+  "exit_code": 0,
+  "summary": "16 tests, 16 pass, 0 fail, 0 skipped (duration ~491ms). Includes the new signed-duration suites: leading-sign parsing, -0 normalization (Object.is), malformed signs, negative formatting, and the widened round-trip over the value list and its negation."
+}
