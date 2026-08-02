@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../schemas/run.schema.json
+run_id: 2026-08-02-1716-support-signed-durations-parseduration
+schema_version: "0.2"
+playbook: code-change-review
+status: completed
+task: "Support signed durations: parseDuration accepts a leading '-';
+  formatDuration formats negative millisecond counts"
+started_at: 2026-08-02T21:16:15.875Z
+host: cli
+artifacts_dir: artifacts
+current_step: null
+ended_at: 2026-08-02T21:27:19.290Z
