@@ -1,0 +1,32 @@
+{
+  "reviewer": "style_reviewer",
+  "target": "signed durations change (src/duration.js, test/duration.test.js)",
+  "summary": "Clean, well-documented change that reads as if it were always part of the file. Every JSDoc and comment claim I probed matches actual behavior (verified by execution): whole-duration sign semantics with the -(1h30m) example, the -0 normalization in both directions, the widened round-trip contract including -Number.MAX_SAFE_INTEGER, the 'covers -0 as well' and 'exact for safe integers' inline comments, and the 'let the term matcher reject anything else' delegation (a tab after the sign is indeed rejected downstream). Naming, quoting, numeric-separator style, error-message templates, and test naming all match existing file conventions, and the new tests are grouped into coherent, well-titled suites with assertion messages where intent is non-obvious. Findings are minor polish only.",
+  "issues": [
+    {
+      "severity": "minor",
+      "title": "Plan-flagged risk case '1h -30m' (interior sign after whitespace) is not in the malformed-signs test",
+      "detail": "The plan's 'Risks / review focus' section explicitly lists '1h -30m', but the malformed-signs suite only covers the no-whitespace variant '1h-30m'. Behavior is correct (verified: RangeError 'invalid duration at \"-30m\"'), but the whitespace-skip/interior-sign interaction is exactly the regression the plan wanted pinned; it is a one-line addition.",
+      "location": "test/duration.test.js:63-70"
+    },
+    {
+      "severity": "nit",
+      "title": "Redundant assertion in the '-0' normalization test",
+      "detail": "assert.equal(parseDuration('-0s'), 0) on line 58 is strictly weaker than the Object.is check on line 59 (strict equal passes for -0 too, and Object.is(x, 0) implies x === 0). Harmless emphasis, but the first assertion adds nothing the second does not prove.",
+      "location": "test/duration.test.js:58-59"
+    },
+    {
+      "severity": "nit",
+      "title": "Round-trip failure message cannot distinguish -0 from +0",
+      "detail": "The message `round-trip of ${ms}` stringifies -0 as '0', so a failing -0 iteration would print the same label as the +0 iteration. Only matters on failure; `Object.is(ms, -0) ? '-0' : ms` (or String(1/ms < 0 ...)) would disambiguate.",
+      "location": "test/duration.test.js:107"
+    },
+    {
+      "severity": "nit",
+      "title": "parseDuration('-') reports 'empty duration' though the input is not empty",
+      "detail": "Intentional per the plan ('same as empty string'), and the type is right, but as a diagnostic the message slightly misdescribes the input; something like `invalid duration \"-\"` would be more accurate. Fine to leave as-is given the plan decision.",
+      "location": "src/duration.js:47"
+    }
+  ],
+  "verdict": "approve"
+}

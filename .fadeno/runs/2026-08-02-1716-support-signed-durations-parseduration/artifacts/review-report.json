@@ -1,0 +1,48 @@
+[
+  {
+    "reviewer": "substance_reviewer",
+    "target": "signed durations change (src/duration.js, test/duration.test.js)",
+    "summary": "Adversarial empirical review of the signed-durations change. I ran the repo suite (all pass), then probed the stated contracts directly: the widened round-trip contract held for 2,000,000 random safe integers plus ~514 structured boundary values (every unit's max quotient +/-2, all powers of two +/-1, +/-MAX_SAFE_INTEGER); a sign/whitespace matrix (tab and NBSP after the sign, double/interior/trailing signs, Unicode minus, '-.5s', '-5' without unit) rejected everything it should; -0 never escapes either function (verified via Object.is and 1/x, including compound '-0d 0h 0ms'); the shared sticky TERM regex showed no lastIndex leakage across interleaved calls and mid-parse exceptions; overflow behavior is symmetric ('-999...9d' gives -Infinity, matching the pre-existing positive behavior). The Math.floor(rest/unitMs) division cannot round across an integer within the safe range (max day quotient ~1.04e8 < 2^27, so half-ulp ~7.45e-9 < 1/86400000), so the round-trip claim is sound analytically as well as empirically. The implementation is correct and the change is sound; I found no blocking or major issues, only a small test-coverage gap and a fragility note.",
+    "issues": [
+      {
+        "severity": "nit",
+        "title": "Whitespace-after-sign guard and the term loop encode 'whitespace' independently as the single character ' '",
+        "detail": "The guard at src/duration.js:48 rejects only a literal space after '-'; a tab or NBSP after the sign is instead rejected by the term matcher (verified: both throw RangeError, so behavior is correct and consistent, because the inter-term skip at line 55 also only skips ' '). But the correctness of the sign guard is coupled to the loop's whitespace definition: if the skip is ever broadened (e.g. to /\\s/), the guard must be broadened in lockstep or '-\\t5m' starts parsing. A comment noting the coupling, or a shared isSpace predicate, would make the invariant explicit. No behavior change needed now.",
+        "location": "src/duration.js:48"
+      }
+    ],
+    "verdict": "approve"
+  },
+  {
+    "reviewer": "style_reviewer",
+    "target": "signed durations change (src/duration.js, test/duration.test.js)",
+    "summary": "Clean, well-documented change that reads as if it were always part of the file. Every JSDoc and comment claim I probed matches actual behavior (verified by execution): whole-duration sign semantics with the -(1h30m) example, the -0 normalization in both directions, the widened round-trip contract including -Number.MAX_SAFE_INTEGER, the 'covers -0 as well' and 'exact for safe integers' inline comments, and the 'let the term matcher reject anything else' delegation (a tab after the sign is indeed rejected downstream). Naming, quoting, numeric-separator style, error-message templates, and test naming all match existing file conventions, and the new tests are grouped into coherent, well-titled suites with assertion messages where intent is non-obvious. Findings are minor polish only.",
+    "issues": [
+      {
+        "severity": "minor",
+        "title": "Plan-flagged risk case '1h -30m' (interior sign after whitespace) is not in the malformed-signs test",
+        "detail": "The plan's 'Risks / review focus' section explicitly lists '1h -30m', but the malformed-signs suite only covers the no-whitespace variant '1h-30m'. Behavior is correct (verified: RangeError 'invalid duration at \"-30m\"'), but the whitespace-skip/interior-sign interaction is exactly the regression the plan wanted pinned; it is a one-line addition.",
+        "location": "test/duration.test.js:63-70"
+      },
+      {
+        "severity": "nit",
+        "title": "Redundant assertion in the '-0' normalization test",
+        "detail": "assert.equal(parseDuration('-0s'), 0) on line 58 is strictly weaker than the Object.is check on line 59 (strict equal passes for -0 too, and Object.is(x, 0) implies x === 0). Harmless emphasis, but the first assertion adds nothing the second does not prove.",
+        "location": "test/duration.test.js:58-59"
+      },
+      {
+        "severity": "nit",
+        "title": "Round-trip failure message cannot distinguish -0 from +0",
+        "detail": "The message `round-trip of ${ms}` stringifies -0 as '0', so a failing -0 iteration would print the same label as the +0 iteration. Only matters on failure; `Object.is(ms, -0) ? '-0' : ms` (or String(1/ms < 0 ...)) would disambiguate.",
+        "location": "test/duration.test.js:107"
+      },
+      {
+        "severity": "nit",
+        "title": "parseDuration('-') reports 'empty duration' though the input is not empty",
+        "detail": "Intentional per the plan ('same as empty string'), and the type is right, but as a diagnostic the message slightly misdescribes the input; something like `invalid duration \"-\"` would be more accurate. Fine to leave as-is given the plan decision.",
+        "location": "src/duration.js:47"
+      }
+    ],
+    "verdict": "approve"
+  }
+]
