@@ -1,0 +1,23 @@
+[
+  {
+    "reviewer": "substance_reviewer",
+    "target": "src/duration.js + test/duration.test.js (formatDuration change, revision 1)",
+    "summary": "Both prior findings are genuinely resolved. The validation gate is now Number.isSafeInteger, the JSDoc contract is honestly narrowed to non-negative safe integers with the reason documented, and empirical verification confirms: the prior counterexample 6479848060979104000 and 2^53 both throw RangeError, Number.MAX_SAFE_INTEGER is accepted and round-trips exactly, and a fresh 500k-value fuzz over the accepted domain plus adversarial unit-boundary multiples found zero round-trip failures. The tests now pin the large-value regime, all 12 tests pass, and spot-checks of edge inputs show the revision introduced no regressions; the test-file reorganization is cosmetic with no coverage lost.",
+    "issues": [],
+    "verdict": "approve"
+  },
+  {
+    "reviewer": "style_reviewer",
+    "target": "src/duration.js + test/duration.test.js (formatDuration change, revision 1)",
+    "summary": "All three previous issues are genuinely resolved: the formatDuration tests now sit as a contiguous block after all parseDuration tests, the multi-unit 90_000 case was moved to the compound-durations test (with 5_000 -> '5s' backfilling the single-units test), and every test is now uniformly prefixed with its function name, eliminating the ambiguous duplicate 'rejects invalid input'. The JSDoc revision is also sound: the round-trip contract is now correctly scoped to safe integers with a stated rationale, and the @throws list matches the new Number.isSafeInteger guard. The full suite passes (12/12). One small new blemish in the test file.",
+    "issues": [
+      {
+        "severity": "nit",
+        "title": "Unexplained magic literal in overflow rejection test",
+        "detail": "assert.throws(() => formatDuration(6479848060979104000), RangeError) uses a large bare literal with no comment explaining what it demonstrates beyond the adjacent 2 ** 53 case, and it lacks the numeric-separator formatting used everywhere else in the file. A first-time reader cannot tell why this specific value matters; either add a brief comment stating what it exercises or drop it in favor of the 2 ** 53 boundary case.",
+        "location": "test/duration.test.js:86"
+      }
+    ],
+    "verdict": "approve"
+  }
+]

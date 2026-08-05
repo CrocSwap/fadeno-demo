@@ -1,0 +1,42 @@
+[
+  {
+    "reviewer": "substance_reviewer",
+    "target": "src/duration.js + test/duration.test.js (formatDuration change)",
+    "summary": "The decomposition logic is clean and exactly correct across the entire safe-integer range: a fuzz of over 2 million values (random safe integers, dense sweeps at every unit boundary, adversarial k*86400000±1 values) found zero round-trip failures below 2^53, and error handling matches the plan. However, the documented round-trip contract ('for every non-negative integer ms') is provably false for inputs the validation accepts: the guard uses Number.isInteger, which admits integer-valued doubles above 2^53, and roughly a third of random integers above ~2.9e17 fail to round-trip with no error raised. The tests never probe beyond ~90 million ms (~1 day), so they cannot catch this.",
+    "issues": [
+      {
+        "severity": "major",
+        "title": "Round-trip tests never leave the ~1-day range, so the large-value regime is entirely untested",
+        "detail": "The load-bearing round-trip test tops out at 90_061_001 ms (~25 hours). No test exercises multi-day decomposition at scale, Number.MAX_SAFE_INTEGER, or any value above 2^53 — the exact regime where the blocking contract violation lives. After fixing the guard: add Number.MAX_SAFE_INTEGER (and a value like 2**52) to the round-trip value set, and add assert.throws(() => formatDuration(2**53), RangeError) to the invalid-input test.",
+        "location": "test/duration.test.js:58-64 (round-trip test) and :66-73 (invalid-input test)"
+      }
+    ],
+    "verdict": "request_changes"
+  },
+  {
+    "reviewer": "style_reviewer",
+    "target": "src/duration.js + test/duration.test.js (formatDuration change)",
+    "summary": "The formatDuration implementation and its JSDoc closely follow the file's established conventions: the doc block mirrors parseDuration's @param/@returns/@throws structure and is accurate to the code, FORMAT_UNITS naming parallels UNIT_MS, and the one inline comment states a real non-obvious constraint. The weaknesses are all in the test file: placement and naming of the new blocks are slightly inconsistent with the existing tests, and one test name misdescribes an assertion it contains.",
+    "issues": [
+      {
+        "severity": "minor",
+        "title": "New test block splits the parseDuration tests",
+        "detail": "The formatDuration tests were inserted between the parseDuration 'rejects non-strings' test and the parseDuration 'rejects invalid input' test, stranding one parseDuration test after the formatDuration group. Appending the formatDuration block after all parseDuration tests would preserve the existing grouping.",
+        "location": "test/duration.test.js:40-73 (vs. line 75)"
+      },
+      {
+        "severity": "minor",
+        "title": "'renders single units' test contains a multi-unit case",
+        "detail": "assert.equal(formatDuration(90_000), '1m 30s') produces a two-component output, contradicting the test's name. The assertion belongs in the 'decomposes compound durations' test.",
+        "location": "test/duration.test.js:42"
+      },
+      {
+        "severity": "nit",
+        "title": "Mixed test-name prefixing convention",
+        "detail": "Existing tests use short unprefixed names while the new ones prefix 'formatDuration ...', producing two similarly named tests where one is ambiguous. Either prefix the pre-existing parseDuration tests to match, or drop the prefix and rely on grouping.",
+        "location": "test/duration.test.js:66, 75"
+      }
+    ],
+    "verdict": "comment"
+  }
+]
