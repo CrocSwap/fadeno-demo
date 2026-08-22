@@ -4,6 +4,7 @@
   "description": "Duration parsing/formatting utilities — the demo codebase for Fadeno's provenance workflow.",
   "type": "module",
   "private": true,
+  "exports": "./src/index.js",
   "license": "MIT",
   "scripts": {
     "test": "node --test"

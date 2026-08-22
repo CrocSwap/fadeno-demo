@@ -5,9 +5,11 @@ provenance workflow: an AI agent ran a disciplined code change through a
 repo-native playbook, committed the **run trace** alongside the code, and CI
 **recomputes every claim the trace makes** before a PR can merge.
 
-The codebase itself is deliberately small — duration parsing/formatting
-utilities (`src/duration.js`) with a `node:test` suite — so nothing distracts
-from the workflow story.
+The codebase itself is deliberately small — duration utilities behind one
+barrel (`src/index.js`: parsing and formatting in `duration.js`, long-form
+English in `humanize.js`, clamping and rounding in `clamp.js`, range parsing in
+`range.js`) with a `node:test` suite — so nothing distracts from the workflow
+story.
 
 ## The two exhibits
 

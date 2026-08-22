@@ -18,6 +18,20 @@
       "description": "Kebab-case identifier; should match the file name."
     },
     "description": { "type": "string", "minLength": 1 },
+    "inputs": {
+      "type": "object",
+      "description": "Named files supplied when a run is created. Declared inputs are available at flow entry.",
+      "propertyNames": { "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["media_type"],
+        "additionalProperties": false,
+        "properties": {
+          "media_type": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" }
+        }
+      }
+    },
     "when_to_use": {
       "type": "array",
       "items": { "type": "string" },
@@ -31,7 +45,14 @@
         "type": "object",
         "required": ["purpose"],
         "additionalProperties": false,
-        "properties": { "purpose": { "type": "string", "minLength": 1 } }
+        "properties": {
+          "purpose": { "type": "string", "minLength": 1 },
+          "archetype": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "description": "Advisory functional class of the role (e.g. worker, reviewer, judge). Used by loadout-based executor resolution; never routing config — the playbook stays harness- and provider-neutral."
+          }
+        }
       }
     },
     "flow": {
@@ -144,6 +165,15 @@
             { "type": "string" }
           ]
         },
+        "as": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Lexical name bound to the current compositional map member."
+        },
+        "completion": {
+          "enum": ["all", "collect"],
+          "description": "Container completion policy."
+        },
         "routes": {
           "type": "object",
           "description": "Router branches: label -> step id.",
@@ -154,11 +184,15 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/definitions/stepId" },
-          "description": "Step ids re-run each loop iteration."
+          "description": "Lexically owned child step ids instantiated by a loop or compositional map."
         },
         "max_iterations": { "type": "integer", "minimum": 1 },
         "until": { "type": "string", "description": "Named condition that ends the loop early." },
         "on_exhausted": { "$ref": "#/definitions/stepId" },
+        "exhaustion": {
+          "enum": ["fail", "collect"],
+          "description": "Nested-loop exhaustion policy; defaults to fail."
+        },
         "terminal_status": {
           "enum": ["completed", "failed", "aborted"],
           "description": "Explicit terminal run status. A terminal step has no outgoing edge."
@@ -199,7 +233,7 @@
         { "if": { "properties": { "kind": { "const": "replicate" } } }, "then": { "required": ["actor"] } },
         { "if": { "properties": { "kind": { "const": "join" } } }, "then": { "required": ["wait_for"] } },
         { "if": { "properties": { "kind": { "const": "reduce" } } }, "then": { "required": ["actor", "input"] } },
-        { "if": { "properties": { "kind": { "const": "loop" } } }, "then": { "required": ["body", "max_iterations", "input", "until", "on_success", "on_exhausted"] } },
+        { "if": { "properties": { "kind": { "const": "loop" } } }, "then": { "required": ["body", "max_iterations", "input", "until"] } },
         { "if": { "properties": { "kind": { "const": "artifact_op" } } }, "then": { "required": ["op"] } },
         { "if": { "properties": { "kind": { "const": "subworkflow" } } }, "then": { "required": ["playbook"] } }
       ]
