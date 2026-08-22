@@ -682,7 +682,11 @@ tools:
     command: [ npm, test ]
     timeout_ms: 300000
   diff_loader:
-    command: [ git, diff, main...HEAD ]
+    # Pinned to the commit that added formatDuration rather than a moving
+    # `main...HEAD`. An exhibit trace has to be replayable: a range that means
+    # something different on every branch would make the recorded review
+    # unverifiable against the diff it reviewed.
+    command: [ git, show, "--format=", --patch, "7101235", --, src, test ]
     timeout_ms: 60000
   pr_commenter:
     command: [ .fadeno/tools/pr-comment.sh ]
