@@ -50,14 +50,8 @@ export function parseDuration(input) {
   return total;
 }
 
-// Largest first, so the decomposition is greedy and canonical.
-const FORMAT_UNITS = [
-  ['d', UNIT_MS.d],
-  ['h', UNIT_MS.h],
-  ['m', UNIT_MS.m],
-  ['s', UNIT_MS.s],
-  ['ms', UNIT_MS.ms],
-];
+// Derive largest-first order so the decomposition is greedy and canonical.
+const FORMAT_UNITS = Object.entries(UNIT_MS).sort((a, b) => b[1] - a[1]);
 
 /**
  * Format a millisecond count as a compact duration string: largest unit first,
