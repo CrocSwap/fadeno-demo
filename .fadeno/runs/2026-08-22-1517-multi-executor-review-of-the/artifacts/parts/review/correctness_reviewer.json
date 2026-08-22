@@ -1,0 +1,20 @@
+{
+  "reviewer": "correctness_reviewer",
+  "target": "artifacts/diff.md",
+  "summary": "formatDuration (src/duration.js:53-94, per the diff's line numbers) is a greedy largest-unit-first decomposition built on the existing UNIT_MS table. The arithmetic is correct: each unit's ms value evenly divides into the next, so Math.floor(rest/unitMs) plus remainder subtraction never accumulates float error in this domain, because every intermediate value is a non-negative safe integer bounded by the input ms, and IEEE-754 doubles compute integer +/-/* exactly whenever the true result is itself a safe integer. I was specifically suspicious of the top-level day-division step, where rest can approach Number.MAX_SAFE_INTEGER (~9.0e15) divided by 86_400_000 -- the tightest spot for float precision -- so I brute-force-verified it in Node against a BigInt-exact reference across boundary cases and 200,000 randomized adversarial values clustered near MAX_SAFE_INTEGER (remainders forced near 0 and near a full day): zero mismatches. The documented round-trip contract parseDuration(formatDuration(ms)) === ms holds for every case tried. Input validation (type check, safe-integer check, negative check, zero special-case) is complete and every branch -- NaN, +Infinity, 2**53, a huge literal, negative, fractional, non-number -- is exercised by the added tests; I ran `node --test test/duration.test.js` and all 12 tests pass. No blocking or major correctness defects. Two low-severity notes below, neither of which is a live bug.",
+  "issues": [
+    {
+      "severity": "minor",
+      "title": "FORMAT_UNITS hand-duplicates UNIT_MS instead of deriving from it",
+      "location": "src/duration.js:54-60",
+      "detail": "FORMAT_UNITS is a second, manually written array pairing each unit token with UNIT_MS[unit], ordered largest-first. It is correct as shipped (all 5 units present, correctly ordered by magnitude), but it is a parallel structure to UNIT_MS (src/duration.js:8-14) with nothing enforcing they stay in sync. If UNIT_MS ever gains, loses, renames, or reorders a unit without a matching edit here, formatDuration would silently decompose in the wrong order (or skip/miscompute a unit) rather than failing loudly -- a one-list-two-consumers drift risk. Deriving FORMAT_UNITS from UNIT_MS (e.g. Object.entries(UNIT_MS).sort((a,b) => b[1]-a[1])) would remove the duplication and the drift risk entirely."
+    },
+    {
+      "severity": "nit",
+      "title": "Round-trip test is spot-checked, not randomized, despite a precision-sensitive contract",
+      "location": "test/duration.test.js:69-76",
+      "detail": "The round-trip test checks 14 hand-picked ms values including 2**52 and Number.MAX_SAFE_INTEGER, which is reasonable unit-test coverage, but the docstring's contract (round-trip holds for every non-negative safe integer) rests on float-division exactness at the day-unit step, which is the tightest precision margin in the whole function. I independently brute-forced this (200k+ randomized/boundary values near MAX_SAFE_INTEGER) and found no violations, so this is not a bug -- but the test suite itself doesn't demonstrate that rigor. Consider adding a small randomized property sweep (e.g. 1000 random safe integers per run, or specifically remainders forced near unit boundaries at large magnitudes) so a future change to UNIT_MS's day/hour ratio or the division approach would be caught automatically rather than relying on the docstring's claim."
+    }
+  ],
+  "verdict": "approve"
+}

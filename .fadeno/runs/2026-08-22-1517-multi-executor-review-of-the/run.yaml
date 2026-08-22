@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=definitions/schemas/run.schema.json
+run_id: 2026-08-22-1517-multi-executor-review-of-the
+schema_version: "0.3"
+playbook: pr-review
+playbook_snapshot: definitions/playbook.yaml
+playbook_sha256: cac3333352abf04f32ac84e60ab3441467b2b6162761553a936a51402c17f641
+status: completed
+task: Multi-executor review of the formatDuration change (0.6 exhibit run 1,
+  regenerated on rc.61 so the collective carries its receipt)
+started_at: 2026-08-22T19:17:55.826Z
+host: cli
+artifacts_dir: artifacts
+current_step: null
+ended_at: 2026-08-22T19:32:00.260Z
