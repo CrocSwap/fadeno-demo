@@ -14,6 +14,7 @@ const UNIT_MS = {
 };
 
 const TERM = /(\d+(?:\.\d+)?)(ms|s|m|h|d)/gy;
+const WHITESPACE = /\s/u;
 
 /**
  * Parse a duration string into milliseconds.
@@ -35,7 +36,7 @@ export function parseDuration(input) {
   let matched = false;
   while (index < text.length) {
     // Skip whitespace between terms.
-    while (index < text.length && text[index] === ' ') index += 1;
+    while (index < text.length && WHITESPACE.test(text[index])) index += 1;
     if (index >= text.length) break;
 
     TERM.lastIndex = index;

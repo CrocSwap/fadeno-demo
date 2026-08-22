@@ -21,6 +21,18 @@ test('parseDuration tolerates whitespace between terms', () => {
   assert.equal(parseDuration('  1h 30m  '), 5_400_000);
 });
 
+test('parseDuration accepts tabs between terms', () => {
+  assert.equal(parseDuration('2d\t4h'), 187_200_000);
+});
+
+test('parseDuration accepts newlines between terms', () => {
+  assert.equal(parseDuration('2d\n4h'), 187_200_000);
+});
+
+test('parseDuration accepts mixed whitespace between terms', () => {
+  assert.equal(parseDuration('2d \t\n 4h\n\t30m'), 189_000_000);
+});
+
 test('parseDuration accepts fractional values', () => {
   assert.equal(parseDuration('1.5h'), 5_400_000);
   assert.equal(parseDuration('0.5s'), 500);
