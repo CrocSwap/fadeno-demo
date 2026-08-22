@@ -14,6 +14,7 @@ const UNIT_MS = {
 };
 
 const TERM = /(\d+(?:\.\d+)?)(ms|s|m|h|d)/gy;
+const WHITESPACE = /\s/u;
 
 /**
  * Parse a duration string into milliseconds.
@@ -35,7 +36,7 @@ export function parseDuration(input) {
   let matched = false;
   while (index < text.length) {
     // Skip whitespace between terms.
-    while (index < text.length && text[index] === ' ') index += 1;
+    while (index < text.length && WHITESPACE.test(text[index])) index += 1;
     if (index >= text.length) break;
 
     TERM.lastIndex = index;
@@ -50,14 +51,8 @@ export function parseDuration(input) {
   return total;
 }
 
-// Largest first, so the decomposition is greedy and canonical.
-const FORMAT_UNITS = [
-  ['d', UNIT_MS.d],
-  ['h', UNIT_MS.h],
-  ['m', UNIT_MS.m],
-  ['s', UNIT_MS.s],
-  ['ms', UNIT_MS.ms],
-];
+// Derive largest-first order so the decomposition is greedy and canonical.
+const FORMAT_UNITS = Object.entries(UNIT_MS).sort((a, b) => b[1] - a[1]);
 
 /**
  * Format a millisecond count as a compact duration string: largest unit first,
@@ -66,6 +61,22 @@ const FORMAT_UNITS = [
  * Round-trip contract: `parseDuration(formatDuration(ms)) === ms` for every
  * non-negative safe integer `ms` (at most `Number.MAX_SAFE_INTEGER`; above
  * 2^53, parseDuration's float re-accumulation can't reconstruct the value).
+ *
+ * Output grammar — part of the contract, not an implementation detail.
+ * `src/humanize.js` parses this string back apart to spell it out in English,
+ * so the shape is an interface between two modules and is stated here rather
+ * than inferred there:
+ *
+ *   - Components are joined by exactly one space (`' '`), never a comma.
+ *   - Each component is `<count><unit>` with no separator between them.
+ *   - `<count>` is always a non-negative integer; never a decimal, never
+ *     zero-padded, never grouped.
+ *   - `<unit>` is one of the five tokens `ms`, `s`, `m`, `h`, `d`, lowercase.
+ *   - Components run largest unit first and zero components are omitted, so
+ *     no component ever has a count of `0` — except the whole-input case
+ *     `formatDuration(0)`, which is exactly `'0ms'`.
+ *
+ * Change any of these and `humanizeDuration` changes with it.
  *
  * @param {number} ms a non-negative safe-integer millisecond count
  * @returns {string} e.g. "1h 30m", "250ms", "0ms"

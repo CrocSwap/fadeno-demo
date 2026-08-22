@@ -1,0 +1,7 @@
+{
+  "reviewer": "security_reviewer",
+  "target": "artifacts/diff.md",
+  "summary": "No security vulnerabilities, secrets, or unsafe operations detected in the formatDuration changes.",
+  "issues": [],
+  "verdict": "approve"
+}

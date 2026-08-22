@@ -1,3 +1,12 @@
 node_modules/
 # Fadeno: per-user local Claude settings (not committed)
 .claude/settings.local.json
+# Fadeno: local generated files (not committed)
+.fadeno/runs/
+.fadeno/progress/
+.fadeno/local/
+.fadeno/dispatches.jsonl
+.codex/agents/worker.toml
+.codex/agents/reviewer.toml
+.codex/agents/judge.toml
+.codex/agents/fadeno-*.toml

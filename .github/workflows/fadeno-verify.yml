@@ -29,9 +29,9 @@ jobs:
           for id in $ids; do
             [ -d ".fadeno/runs/$id" ] || { echo "run $id was deleted; skipping"; continue; }
             # Pinned to the fadeno version that produced the current exhibit
-            # traces (run-format 0.2). The original format-0.1 exhibits are
-            # historical; they remain auditable with `fadeno verify --legacy`
-            # (or natively with fadeno@0.3.0).
-            npx --yes fadeno@0.5.0 verify "$id" || status=1
+            # traces (run-format 0.3). Earlier exhibits are historical: the
+            # format-0.2 pair verifies natively with fadeno@0.5.0, the
+            # format-0.1 pair with fadeno@0.3.0 (or `fadeno verify --legacy`).
+            npx --yes fadeno@0.6.0 verify "$id" || status=1
           done
           exit $status

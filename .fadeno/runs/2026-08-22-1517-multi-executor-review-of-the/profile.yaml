@@ -1,0 +1,204 @@
+snapshot_version: 3
+executors:
+  current-host:
+    adapter: host
+    model: current-host
+    reasoning_effort: default
+    agent_type: "*"
+    provider: current-host
+    driver: current-host
+  fable:
+    adapter: host
+    model: fable
+    reasoning_effort: high
+    agent_type: "*"
+    fallback_command:
+      - claude
+      - -p
+      - --model
+      - fable
+      - --permission-mode
+      - acceptEdits
+      - --allowedTools
+      - Bash(fadeno:*)
+    provider: anthropic
+    driver: claude
+    eligibility:
+      director: forbidden
+  gemini:
+    adapter: command
+    command:
+      - agy
+      - --model
+      - gemini-3.7-flash-xhigh
+      - --new-project
+      - --dangerously-skip-permissions
+      - --output-format
+      - text
+    provider: google
+    driver: agy
+    model: gemini-3.7-flash-xhigh
+    eligibility:
+      director: forbidden
+  gemini@high:
+    adapter: command
+    command:
+      - agy
+      - --model
+      - gemini-3.7-flash-high
+      - --new-project
+      - --dangerously-skip-permissions
+      - --output-format
+      - text
+    provider: google
+    driver: agy
+    model: gemini-3.7-flash-high
+    eligibility:
+      director: forbidden
+  grok:
+    adapter: command
+    command:
+      - grok
+      - --prompt-file
+      - /dev/stdin
+      - --model
+      - grok-4.6
+      - --reasoning-effort
+      - xhigh
+      - --always-approve
+    provider: xai
+    driver: grok
+    model: grok-4.6
+    eligibility:
+      director: forbidden
+  luna:
+    adapter: command
+    command:
+      - codex
+      - exec
+      - --model
+      - gpt-5.6-luna
+      - --sandbox
+      - workspace-write
+      - -c
+      - model_reasoning_effort="xhigh"
+      - "-"
+    provider: openai
+    driver: codex
+    model: gpt-5.6-luna
+  muse:
+    adapter: command
+    command:
+      - muse
+      - exec
+      - --provider
+      - meta
+      - --model
+      - muse-spark-1.2-contributor
+      - --reasoning-effort
+      - xhigh
+      - --prompt-file
+      - "{prompt_file}"
+      - --workspace
+      - .
+      - --trust-workspace
+      - --disable-approval
+      - --user-input-auto-resolve
+      - --no-session-log
+    provider: muse
+    driver: muse-code
+    model: muse-spark-1.2-contributor
+    eligibility:
+      director: forbidden
+  opus:
+    adapter: host
+    model: opus
+    reasoning_effort: xhigh
+    agent_type: "*"
+    fallback_command:
+      - claude
+      - -p
+      - --model
+      - opus
+      - --permission-mode
+      - acceptEdits
+      - --allowedTools
+      - Bash(fadeno:*)
+    provider: anthropic
+    driver: claude
+    eligibility:
+      director: forbidden
+  sol:
+    adapter: command
+    command:
+      - codex
+      - exec
+      - --model
+      - gpt-5.6-sol
+      - --sandbox
+      - workspace-write
+      - -c
+      - model_reasoning_effort="high"
+      - "-"
+    provider: openai
+    driver: codex
+    model: gpt-5.6-sol
+  sonnet:
+    adapter: host
+    model: sonnet
+    reasoning_effort: xhigh
+    agent_type: "*"
+    fallback_command:
+      - claude
+      - -p
+      - --model
+      - sonnet
+      - --permission-mode
+      - acceptEdits
+      - --allowedTools
+      - Bash(fadeno:*)
+    provider: anthropic
+    driver: claude
+    eligibility:
+      director: forbidden
+  terra:
+    adapter: command
+    command:
+      - codex
+      - exec
+      - --model
+      - gpt-5.6-terra
+      - --sandbox
+      - workspace-write
+      - -c
+      - model_reasoning_effort="xhigh"
+      - "-"
+    provider: openai
+    driver: codex
+    model: gpt-5.6-terra
+archetypes:
+  director:
+    brief: director
+  generator: {}
+  worker: {}
+tools:
+  diff_loader:
+    command:
+      - git
+      - show
+      - --format=
+      - --patch
+      - "7101235"
+      - --
+      - src
+      - test
+    timeout_ms: 60000
+  pr_commenter:
+    command:
+      - .fadeno/tools/pr-comment.sh
+    timeout_ms: 60000
+  test_runner:
+    command:
+      - npm
+      - test
+    timeout_ms: 300000
