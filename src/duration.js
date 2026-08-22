@@ -61,6 +61,22 @@ const FORMAT_UNITS = Object.entries(UNIT_MS).sort((a, b) => b[1] - a[1]);
  * non-negative safe integer `ms` (at most `Number.MAX_SAFE_INTEGER`; above
  * 2^53, parseDuration's float re-accumulation can't reconstruct the value).
  *
+ * Output grammar — part of the contract, not an implementation detail.
+ * `src/humanize.js` parses this string back apart to spell it out in English,
+ * so the shape is an interface between two modules and is stated here rather
+ * than inferred there:
+ *
+ *   - Components are joined by exactly one space (`' '`), never a comma.
+ *   - Each component is `<count><unit>` with no separator between them.
+ *   - `<count>` is always a non-negative integer; never a decimal, never
+ *     zero-padded, never grouped.
+ *   - `<unit>` is one of the five tokens `ms`, `s`, `m`, `h`, `d`, lowercase.
+ *   - Components run largest unit first and zero components are omitted, so
+ *     no component ever has a count of `0` — except the whole-input case
+ *     `formatDuration(0)`, which is exactly `'0ms'`.
+ *
+ * Change any of these and `humanizeDuration` changes with it.
+ *
  * @param {number} ms a non-negative safe-integer millisecond count
  * @returns {string} e.g. "1h 30m", "250ms", "0ms"
  * @throws {TypeError} if ms is not a number
