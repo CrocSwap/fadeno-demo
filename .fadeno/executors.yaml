@@ -126,7 +126,6 @@ routes:
     anthropic:
       driver: claude
       command: [ claude, -p, --model, "{model}", --permission-mode, acceptEdits ]
-      timeout_ms: 1200000
       eligibility: { director: forbidden }
     anthropic-exec:
       driver: claude-exec
@@ -141,7 +140,6 @@ routes:
           --allowedTools,
           "Bash(fadeno:*)"
         ]
-      timeout_ms: 1200000
     xai:
       driver: grok
       command:
@@ -155,7 +153,6 @@ routes:
           "{reasoning_effort}",
           --always-approve
         ]
-      timeout_ms: 1200000
       models_command: [ grok, models ]
       eligibility: { director: forbidden }
     google:
@@ -170,7 +167,6 @@ routes:
           --output-format,
           text
         ]
-      timeout_ms: 1200000
       models_command: [ agy, models ]
       effort_encoding: model-suffix
       eligibility: { director: forbidden }
@@ -186,7 +182,6 @@ routes:
           "{reasoning_effort}",
           --auto
         ]
-      timeout_ms: 1200000
       models_command: [ opencode, models ]
       eligibility: { director: forbidden }
     muse:
@@ -210,7 +205,6 @@ routes:
           --user-input-auto-resolve,
           --no-session-log
         ]
-      timeout_ms: 1200000
       eligibility: { director: forbidden }
   claude:
     current-host:
@@ -248,7 +242,6 @@ routes:
           --allowedTools,
           "Bash(fadeno:*)"
         ]
-      timeout_ms: 1200000
     openai:
       driver: codex
       command:
@@ -263,7 +256,6 @@ routes:
           'model_reasoning_effort="{reasoning_effort}"',
           "-"
         ]
-      timeout_ms: 1200000
     xai:
       driver: grok
       command:
@@ -277,7 +269,6 @@ routes:
           "{reasoning_effort}",
           --always-approve
         ]
-      timeout_ms: 1200000
       models_command: [ grok, models ]
       eligibility: { director: forbidden }
     google:
@@ -292,7 +283,6 @@ routes:
           --output-format,
           text
         ]
-      timeout_ms: 1200000
       models_command: [ agy, models ]
       effort_encoding: model-suffix
       eligibility: { director: forbidden }
@@ -308,7 +298,6 @@ routes:
           "{reasoning_effort}",
           --auto
         ]
-      timeout_ms: 1200000
       models_command: [ opencode, models ]
       eligibility: { director: forbidden }
     muse:
@@ -332,7 +321,6 @@ routes:
           --user-input-auto-resolve,
           --no-session-log
         ]
-      timeout_ms: 1200000
       eligibility: { director: forbidden }
   grok:
     current-host:
@@ -367,11 +355,9 @@ routes:
           'model_reasoning_effort="{reasoning_effort}"',
           "-"
         ]
-      timeout_ms: 1200000
     anthropic:
       driver: claude
       command: [ claude, -p, --model, "{model}", --permission-mode, acceptEdits ]
-      timeout_ms: 1200000
       eligibility: { director: forbidden }
     anthropic-exec:
       driver: claude-exec
@@ -386,7 +372,6 @@ routes:
           --allowedTools,
           "Bash(fadeno:*)"
         ]
-      timeout_ms: 1200000
     google:
       driver: agy
       command:
@@ -399,7 +384,6 @@ routes:
           --output-format,
           text
         ]
-      timeout_ms: 1200000
       models_command: [ agy, models ]
       effort_encoding: model-suffix
       eligibility: { director: forbidden }
@@ -415,7 +399,6 @@ routes:
           "{reasoning_effort}",
           --auto
         ]
-      timeout_ms: 1200000
       models_command: [ opencode, models ]
       eligibility: { director: forbidden }
     muse:
@@ -439,7 +422,6 @@ routes:
           --user-input-auto-resolve,
           --no-session-log
         ]
-      timeout_ms: 1200000
       eligibility: { director: forbidden }
   standalone:
     current-host:
@@ -458,11 +440,9 @@ routes:
           'model_reasoning_effort="{reasoning_effort}"',
           "-"
         ]
-      timeout_ms: 1200000
     anthropic:
       driver: claude
       command: [ claude, -p, --model, "{model}", --permission-mode, acceptEdits ]
-      timeout_ms: 1200000
       eligibility: { director: forbidden }
     anthropic-exec:
       driver: claude-exec
@@ -477,7 +457,6 @@ routes:
           --allowedTools,
           "Bash(fadeno:*)"
         ]
-      timeout_ms: 1200000
     xai:
       driver: grok
       command:
@@ -491,7 +470,6 @@ routes:
           "{reasoning_effort}",
           --always-approve
         ]
-      timeout_ms: 1200000
       models_command: [ grok, models ]
       eligibility: { director: forbidden }
     google:
@@ -506,7 +484,6 @@ routes:
           --output-format,
           text
         ]
-      timeout_ms: 1200000
       models_command: [ agy, models ]
       effort_encoding: model-suffix
       eligibility: { director: forbidden }
@@ -522,7 +499,6 @@ routes:
           "{reasoning_effort}",
           --auto
         ]
-      timeout_ms: 1200000
       models_command: [ opencode, models ]
       eligibility: { director: forbidden }
     muse:
@@ -546,7 +522,6 @@ routes:
           --user-input-auto-resolve,
           --no-session-log
         ]
-      timeout_ms: 1200000
       eligibility: { director: forbidden }
 
 # Driver routes (harnesses Fadeno spawns, never runs inside — see
